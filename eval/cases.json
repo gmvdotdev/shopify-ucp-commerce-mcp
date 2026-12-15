@@ -1,0 +1,420 @@
+{
+  "suite": "gmv-shopify-ucp-commerce-mcp-v1",
+  "description": "Synthetic merchant observations for offline stdio verification.",
+  "cases": [
+    {
+      "id": "complete-ucp-profile",
+      "tool": "lint_shopify_ucp_manifest",
+      "title": "complete ucp profile",
+      "arguments": {
+        "manifest": {
+          "discoveryUrl": "https://shop.example/.well-known/ucp",
+          "version": "2026-01-11",
+          "mcpEndpoint": "https://shop.example/api/ucp/mcp",
+          "capabilities": [
+            "search_shop_catalog",
+            "search_shop_policies_and_faqs",
+            "get_product_details",
+            "update_cart",
+            "get_cart"
+          ],
+          "policies": {
+            "shipping": "https://shop.example/policies/shipping",
+            "returns": "https://shop.example/policies/returns",
+            "privacy": "https://shop.example/policies/privacy",
+            "terms": "https://shop.example/policies/terms"
+          }
+        }
+      },
+      "assertions": [
+        {
+          "path": "readinessScore",
+          "equals": 100
+        },
+        {
+          "path": "migrationRequired",
+          "equals": false
+        },
+        {
+          "path": "currentEndpointDeclared",
+          "equals": true
+        },
+        {
+          "path": "missingCapabilities",
+          "equals": []
+        },
+        {
+          "path": "issues",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "id": "legacy-storefront-mcp",
+      "tool": "lint_shopify_ucp_manifest",
+      "title": "legacy storefront mcp",
+      "arguments": {
+        "manifest": {
+          "discoveryUrl": "https://shop.example/.well-known/ucp",
+          "version": "2026-01-11",
+          "mcpEndpoint": "https://shop.example/api/mcp",
+          "capabilities": [
+            "search_shop_catalog",
+            "search_shop_policies_and_faqs",
+            "get_product_details",
+            "update_cart",
+            "get_cart"
+          ],
+          "policies": {
+            "shipping": "https://shop.example/policies/shipping",
+            "returns": "https://shop.example/policies/returns",
+            "privacy": "https://shop.example/policies/privacy",
+            "terms": "https://shop.example/policies/terms"
+          }
+        }
+      },
+      "assertions": [
+        {
+          "path": "readinessScore",
+          "equals": 60
+        },
+        {
+          "path": "migrationRequired",
+          "equals": true
+        },
+        {
+          "path": "currentEndpointDeclared",
+          "equals": false
+        },
+        {
+          "path": "issues.0.code",
+          "equals": "LEGACY_MCP"
+        },
+        {
+          "path": "issues.1.category",
+          "equals": "transport"
+        }
+      ]
+    },
+    {
+      "id": "variant-with-rated-offer-and-shipping",
+      "tool": "validate_commerce_schema_jsonld",
+      "title": "variant with rated offer and shipping",
+      "arguments": {
+        "source": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"ProductGroup\",\"name\":\"Carryall\",\"productGroupID\":\"A\",\"variesBy\":\"https://schema.org/color\",\"hasVariant\":[{\"@type\":\"Product\",\"name\":\"Olive Carryall\",\"sku\":\"A-1\",\"aggregateRating\":{\"@type\":\"AggregateRating\",\"ratingValue\":\"4.7\",\"ratingCount\":88},\"offers\":{\"@type\":\"Offer\",\"price\":\"49.00\",\"priceCurrency\":\"USD\",\"availability\":\"https://schema.org/InStock\",\"hasMerchantReturnPolicy\":{\"@type\":\"MerchantReturnPolicy\",\"applicableCountry\":\"US\",\"returnPolicyCategory\":\"https://schema.org/MerchantReturnFiniteReturnWindow\",\"merchantReturnDays\":30},\"shippingDetails\":{\"@type\":\"OfferShippingDetails\",\"shippingDestination\":{\"@type\":\"DefinedRegion\",\"addressCountry\":\"US\"},\"shippingRate\":{\"@type\":\"MonetaryAmount\",\"value\":\"4.50\",\"currency\":\"USD\"}}}}]}</script>"
+      },
+      "assertions": [
+        {
+          "path": "valid",
+          "equals": true
+        },
+        {
+          "path": "schemaCoverage",
+          "equals": 100
+        },
+        {
+          "path": "counts.Offer",
+          "equals": 1
+        },
+        {
+          "path": "counts.ProductGroup",
+          "equals": 1
+        },
+        {
+          "path": "counts.MerchantReturnPolicy",
+          "equals": 1
+        },
+        {
+          "path": "counts.AggregateRating",
+          "equals": 1
+        },
+        {
+          "path": "counts.OfferShippingDetails",
+          "equals": 1
+        },
+        {
+          "path": "counts.Product",
+          "equals": 1
+        },
+        {
+          "path": "issues",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "id": "incomplete-product",
+      "tool": "validate_commerce_schema_jsonld",
+      "title": "incomplete product",
+      "arguments": {
+        "source": "{\"@type\":\"Product\",\"name\":\"Bag\",\"sku\":\"bag\"}"
+      },
+      "assertions": [
+        {
+          "path": "valid",
+          "equals": false
+        },
+        {
+          "path": "patches.0.field",
+          "equals": "offers"
+        },
+        {
+          "path": "issues.0.target",
+          "equals": "Product[0]"
+        },
+        {
+          "path": "failed",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "specific-shopping-crawler-policy",
+      "tool": "audit_ai_crawler_robots",
+      "title": "specific shopping crawler policy",
+      "arguments": {
+        "robotsTxt": "User-agent: *\nDisallow: /api/\nUser-agent: OAI-SearchBot\nDisallow: /\nAllow: /products/\nSitemap: https://shop.example/sitemap.xml"
+      },
+      "assertions": [
+        {
+          "path": "permissions.OAI-SearchBot./products/",
+          "equals": true
+        },
+        {
+          "path": "permissions.OAI-SearchBot./collections/",
+          "equals": false
+        },
+        {
+          "path": "permissions.Googlebot./api/ucp/mcp",
+          "equals": false
+        },
+        {
+          "path": "permissions.ChatGPT-User./policies/",
+          "equals": true
+        },
+        {
+          "path": "allowed",
+          "equals": 36
+        },
+        {
+          "path": "total",
+          "equals": 48
+        },
+        {
+          "path": "crawlerAccess",
+          "equals": 75
+        },
+        {
+          "path": "sitemaps.0",
+          "equals": "https://shop.example/sitemap.xml"
+        }
+      ]
+    },
+    {
+      "id": "verified-storefront-links",
+      "tool": "generate_storefront_llms_txt",
+      "title": "verified storefront links",
+      "arguments": {
+        "storeName": "Carry",
+        "canonicalDomain": "https://shop.example",
+        "summary": "Canvas bags.",
+        "verifiedEndpoint": "https://shop.example/api/ucp/mcp",
+        "products": [
+          {
+            "name": "Carryall",
+            "url": "https://shop.example/products/carryall"
+          }
+        ],
+        "returnsUrl": "https://shop.example/policies/returns"
+      },
+      "assertions": [
+        {
+          "path": "llmsTxt",
+          "equals": "# Carry\n\n> Canvas bags.\n\n## Storefront\n- [Carry](<https://shop.example>)\n- [UCP MCP](<https://shop.example/api/ucp/mcp>)\n\n## Products\n- [Carryall](<https://shop.example/products/carryall>)\n\n## Policies and support\n- [Returns](<https://shop.example/policies/returns>)\n"
+        },
+        {
+          "path": "metadata.linkCount",
+          "equals": 4
+        },
+        {
+          "path": "metadata.checks.withinBudget",
+          "equals": true
+        },
+        {
+          "path": "metadata.checks.endpointIncluded",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "id": "hidden-shipping-and-discount",
+      "tool": "lint_agentic_checkout_friction",
+      "title": "hidden shipping and discount",
+      "arguments": {
+        "guestCheckout": true,
+        "shopPay": true,
+        "applePay": false,
+        "shippingBeforeLogin": false,
+        "taxBeforeLogin": true,
+        "returnWindowDays": 30,
+        "stockVisible": true,
+        "productCurrency": "USD",
+        "cartCurrency": "USD",
+        "checkoutCurrency": "USD",
+        "marketConsistent": true,
+        "variantUrl": "https://shop.example/products/carryall?variant=12",
+        "discountCodeVisible": false
+      },
+      "assertions": [
+        {
+          "path": "frictionScore",
+          "equals": 18
+        },
+        {
+          "path": "blockers.0.priority",
+          "equals": "P0"
+        },
+        {
+          "path": "blockers.0.code",
+          "equals": "SHIPPING_HIDDEN"
+        },
+        {
+          "path": "blockers.1.code",
+          "equals": "DISCOUNT_HIDDEN"
+        },
+        {
+          "path": "blockers.1.points",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "five-pillar-roadmap",
+      "tool": "score_agentic_commerce_readiness",
+      "title": "five pillar roadmap",
+      "arguments": {
+        "ucpScore": 60,
+        "schemaCoverage": 100,
+        "crawlerAccess": 75,
+        "llmsTxtPresent": false,
+        "frictionScore": 18
+      },
+      "assertions": [
+        {
+          "path": "score",
+          "equals": 72
+        },
+        {
+          "path": "grade",
+          "equals": "C"
+        },
+        {
+          "path": "pillars.0.points",
+          "equals": 15
+        },
+        {
+          "path": "pillars.4.score",
+          "equals": 82
+        },
+        {
+          "path": "pillars.4.points",
+          "equals": 21
+        },
+        {
+          "path": "roadmap.0.name",
+          "equals": "ucp"
+        },
+        {
+          "path": "roadmap.1.name",
+          "equals": "llmsTxt"
+        },
+        {
+          "path": "roadmap.2.priority",
+          "equals": "P2"
+        },
+        {
+          "path": "roadmap.3.estimatedGain",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "id": "out-of-range-score",
+      "tool": "score_agentic_commerce_readiness",
+      "title": "out of range score",
+      "arguments": {
+        "ucpScore": 60,
+        "schemaCoverage": 100,
+        "crawlerAccess": 75,
+        "llmsTxtPresent": false,
+        "frictionScore": 101
+      },
+      "expectError": true,
+      "assertions": [
+        {
+          "path": "error.code",
+          "equals": "INVALID_INPUT"
+        }
+      ]
+    },
+    {
+      "id": "unsafe-merchant-link",
+      "tool": "generate_storefront_llms_txt",
+      "title": "unsafe merchant link",
+      "arguments": {
+        "storeName": "Carry",
+        "canonicalDomain": "https://shop.example",
+        "summary": "Canvas bags.",
+        "verifiedEndpoint": "https://shop.example/api/ucp/mcp",
+        "products": [
+          {
+            "name": "Carryall",
+            "url": "https://shop.example/products/carryall"
+          }
+        ],
+        "returnsUrl": "https://shop.example/policies/returns",
+        "shippingUrl": "http://shop.example/shipping"
+      },
+      "expectError": true,
+      "assertions": [
+        {
+          "path": "error.code",
+          "equals": "INVALID_INPUT"
+        }
+      ]
+    },
+    {
+      "id": "prototype-key",
+      "tool": "audit_ai_crawler_robots",
+      "title": "prototype key",
+      "arguments": {
+        "robotsTxt": "",
+        "__proto__": {
+          "bad": true
+        }
+      },
+      "expectError": true,
+      "assertions": [
+        {
+          "path": "error.code",
+          "equals": "INVALID_INPUT"
+        }
+      ]
+    },
+    {
+      "id": "malformed-json",
+      "tool": "validate_commerce_schema_jsonld",
+      "title": "malformed json",
+      "arguments": {
+        "source": "{"
+      },
+      "expectError": true,
+      "assertions": [
+        {
+          "path": "error.code",
+          "equals": "INVALID_INPUT"
+        }
+      ]
+    }
+  ]
+}

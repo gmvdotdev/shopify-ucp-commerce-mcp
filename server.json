@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.gmv/shopify-ucp-commerce-mcp",
+  "title": "GMV Shopify UCP & Agentic Commerce MCP (Offline)",
+  "description": "Offline Shopify UCP, agentic checkout, commerce JSON-LD, AI crawler and llms.txt audits.",
+  "version": "1.0.0",
+  "websiteUrl": "https://gmv.dev/tools/gmv-shopify-ucp-commerce-mcp",
+  "repository": {
+    "url": "https://github.com/gmvdotdev/shopify-ucp-commerce-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://gmv.dev/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/gmvdotdev/shopify-ucp-commerce-mcp:1.0.0",
+      "runtimeHint": "docker",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

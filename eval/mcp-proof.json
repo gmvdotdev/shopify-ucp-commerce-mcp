@@ -1,0 +1,626 @@
+{
+  "kind": "mcp-v1",
+  "testedAt": "2026-12-12T16:12:31.300Z",
+  "serverName": "gmv-shopify-ucp-commerce-mcp",
+  "serverVersion": "1.0.0",
+  "protocolVersion": "2025-03-26",
+  "transport": "stdio",
+  "offlineVerified": true,
+  "dockerNetworkNoneVerified": true,
+  "runnerHost": "GMV QA MCP Harness",
+  "runnerRuntime": "Node.js v24.22.1",
+  "durationMs": 75.48,
+  "toolCount": 6,
+  "tools": [
+    {
+      "name": "lint_shopify_ucp_manifest",
+      "title": "Lint Shopify UCP discovery and MCP migration",
+      "description": "Check a supplied profile, MCP inventory and policy URLs offline. Reports migration, readinessScore and fixes. Does not probe the store.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "discoveryUrl",
+          "type": "string",
+          "required": false,
+          "description": "Observed HTTPS /.well-known/ucp URL, unless included in manifest."
+        },
+        {
+          "name": "manifest",
+          "type": "string | object",
+          "required": true,
+          "description": "JSON object or text with version, mcpEndpoint, capabilities or tools and policies {shipping,returns,privacy,terms}. Also accepts ucp.version and ucp.services."
+        }
+      ],
+      "sampleInput": {
+        "manifest": {
+          "discoveryUrl": "https://shop.example/.well-known/ucp",
+          "version": "2026-01-11",
+          "mcpEndpoint": "https://shop.example/api/ucp/mcp",
+          "capabilities": [
+            "search_shop_catalog",
+            "search_shop_policies_and_faqs",
+            "get_product_details",
+            "update_cart",
+            "get_cart"
+          ],
+          "policies": {
+            "shipping": "https://shop.example/policies/shipping",
+            "returns": "https://shop.example/policies/returns",
+            "privacy": "https://shop.example/policies/privacy",
+            "terms": "https://shop.example/policies/terms"
+          }
+        }
+      },
+      "sampleOutput": {
+        "readinessScore": 100,
+        "migrationRequired": false,
+        "currentEndpointDeclared": true,
+        "missingCapabilities": [],
+        "issues": []
+      },
+      "sampleTextPreview": "{\"readinessScore\":100,\"migrationRequired\":false,\"currentEndpointDeclared\":true,\"missingCapabilities\":[],\"issues\":[]}",
+      "durationMs": 2.76,
+      "assertionsPassed": 12,
+      "assertionsTotal": 12
+    },
+    {
+      "name": "validate_commerce_schema_jsonld",
+      "title": "Validate product and offer JSON-LD",
+      "description": "Audit Product, ProductGroup, Offer, MerchantReturnPolicy, OfferShippingDetails and AggregateRating. Includes coverage, findings and JSON-LD patch templates.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "description": "Raw JSON-LD text or HTML containing application/ld+json scripts, up to 2 MiB.",
+          "example": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"ProductGroup\",\"name\":\"Carryall\",\"productGroupID\":\"A\",\"variesBy\":\"https://schema.org/color\",\"hasVariant\":[{\"@type\":\"Product\",\"name\":\"Olive Carryall\",\"sku\":\"A-1\",\"aggregateRating\":{\"@type\":\"AggregateRating\",\"ratingValue\":\"4.7\",\"ratingCount\":88},\"offers\":{\"@type\":\"Offer\",\"price\":\"49.00\",\"priceCurrency\":\"USD\",\"availability\":\"https://schema.org/InStock\",\"hasMerchantReturnPolicy\":{\"@type\":\"MerchantReturnPolicy\",\"applicableCountry\":\"US\",\"returnPolicyCategory\":\"https://schema.org/MerchantReturnFiniteReturnWindow\",\"merchantReturnDays\":30},\"shippingDetails\":{\"@type\":\"OfferShippingDetails\",\"shippingDestination\":{\"@type\":\"DefinedRegion\",\"addressCountry\":\"US\"},\"shippingRate\":{\"@type\":\"MonetaryAmount\",\"value\":\"4.50\",\"currency\":\"USD\"}}}}]}</script>"
+        }
+      ],
+      "sampleInput": {
+        "source": "<script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"ProductGroup\",\"name\":\"Carryall\",\"productGroupID\":\"A\",\"variesBy\":\"https://schema.org/color\",\"hasVariant\":[{\"@type\":\"Product\",\"name\":\"Olive Carryall\",\"sku\":\"A-1\",\"aggregateRating\":{\"@type\":\"AggregateRating\",\"ratingValue\":\"4.7\",\"ratingCount\":88},\"offers\":{\"@type\":\"Offer\",\"price\":\"49.00\",\"priceCurrency\":\"USD\",\"availability\":\"https://schema.org/InStock\",\"hasMerchantReturnPolicy\":{\"@type\":\"MerchantReturnPolicy\",\"applicableCountry\":\"US\",\"returnPolicyCategory\":\"https://schema.org/MerchantReturnFiniteReturnWindow\",\"merchantReturnDays\":30},\"shippingDetails\":{\"@type\":\"OfferShippingDetails\",\"shippingDestination\":{\"@type\":\"DefinedRegion\",\"addressCountry\":\"US\"},\"shippingRate\":{\"@type\":\"MonetaryAmount\",\"value\":\"4.50\",\"currency\":\"USD\"}}}}]}</script>"
+      },
+      "sampleOutput": {
+        "valid": true,
+        "schemaCoverage": 100,
+        "counts": {
+          "Product": 1,
+          "ProductGroup": 1,
+          "Offer": 1,
+          "MerchantReturnPolicy": 1,
+          "OfferShippingDetails": 1,
+          "AggregateRating": 1
+        },
+        "checks": 22,
+        "failed": 0,
+        "issues": [],
+        "patches": [],
+        "patchInstructions": "Confirm suggested @id relationships, merge at the indicated target and replace nulls with verified facts before publishing."
+      },
+      "sampleTextPreview": "{\"valid\":true,\"schemaCoverage\":100,\"counts\":{\"Product\":1,\"ProductGroup\":1,\"Offer\":1,\"MerchantReturnPolicy\":1,\"OfferShippingDetails\":1,\"AggregateRating\":1},\"checks\":22,\"failed\":0,\"issues\":[],\"patches\":[],\"patchInstructions\":\"Confirm suggested @id relationships, merge at the indicated target and replace nulls with verified facts before publishing.\"}",
+      "durationMs": 0.68,
+      "assertionsPassed": 17,
+      "assertionsTotal": 17
+    },
+    {
+      "name": "audit_ai_crawler_robots",
+      "title": "Audit AI and shopping crawler access",
+      "description": "Evaluate RFC 9309 groups, longest matches, wildcards and Allow ties for eight crawlers across six storefront paths. Includes sitemap and conflict warnings.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "robotsTxt",
+          "type": "string",
+          "required": true,
+          "description": "Raw robots.txt, up to 2 MiB. Empty files allow all paths.",
+          "example": "User-agent: *\nDisallow: /api/\nUser-agent: OAI-SearchBot\nDisallow: /\nAllow: /products/\nSitemap: https://shop.example/sitemap.xml"
+        }
+      ],
+      "sampleInput": {
+        "robotsTxt": "User-agent: *\nDisallow: /api/\nUser-agent: OAI-SearchBot\nDisallow: /\nAllow: /products/\nSitemap: https://shop.example/sitemap.xml"
+      },
+      "sampleOutput": {
+        "permissions": {
+          "OAI-SearchBot": {
+            "/": false,
+            "/products/": true,
+            "/collections/": false,
+            "/api/ucp/mcp": false,
+            "/policies/": false,
+            "/sitemap.xml": false
+          },
+          "ChatGPT-User": {
+            "/": true,
+            "/products/": true,
+            "/collections/": true,
+            "/api/ucp/mcp": false,
+            "/policies/": true,
+            "/sitemap.xml": true
+          },
+          "ClaudeBot": {
+            "/": true,
+            "/products/": true,
+            "/collections/": true,
+            "/api/ucp/mcp": false,
+            "/policies/": true,
+            "/sitemap.xml": true
+          },
+          "Claude-SearchBot": {
+            "/": true,
+            "/products/": true,
+            "/collections/": true,
+            "/api/ucp/mcp": false,
+            "/policies/": true,
+            "/sitemap.xml": true
+          },
+          "PerplexityBot": {
+            "/": true,
+            "/products/": true,
+            "/collections/": true,
+            "/api/ucp/mcp": false,
+            "/policies/": true,
+            "/sitemap.xml": true
+          },
+          "Google-Extended": {
+            "/": true,
+            "/products/": true,
+            "/collections/": true,
+            "/api/ucp/mcp": false,
+            "/policies/": true,
+            "/sitemap.xml": true
+          },
+          "Googlebot": {
+            "/": true,
+            "/products/": true,
+            "/collections/": true,
+            "/api/ucp/mcp": false,
+            "/policies/": true,
+            "/sitemap.xml": true
+          },
+          "Amazonbot": {
+            "/": true,
+            "/products/": true,
+            "/collections/": true,
+            "/api/ucp/mcp": false,
+            "/policies/": true,
+            "/sitemap.xml": true
+          }
+        },
+        "allowed": 36,
+        "total": 48,
+        "crawlerAccess": 75,
+        "sitemaps": [
+          "https://shop.example/sitemap.xml"
+        ],
+        "warnings": [
+          "oai-searchbot /products/: conflicting rules. Longest match wins, Allow breaks ties."
+        ]
+      },
+      "sampleTextPreview": "{\"permissions\":{\"OAI-SearchBot\":{\"/\":false,\"/products/\":true,\"/collections/\":false,\"/api/ucp/mcp\":false,\"/policies/\":false,\"/sitemap.xml\":false},\"ChatGPT-User\":{\"/\":true,\"/products/\":true,\"/collections/\":true,\"/api/ucp/mcp\":false,\"/policies/\":true,\"/sitemap.xml\":true},\"ClaudeBot\":{\"/\":true,\"/products/\":true,\"/collections/\":true,\"/api/ucp/mcp\":false,\"/policies/\":true,\"/sitemap.xml\":true},\"Claude-SearchBot\":{\"/\":true,\"/products/\":true,\"/collections/\":true,\"/api/ucp/mcp\":false,\"/policies/\":true,...",
+      "durationMs": 0.41,
+      "assertionsPassed": 11,
+      "assertionsTotal": 11
+    },
+    {
+      "name": "generate_storefront_llms_txt",
+      "title": "Generate storefront llms.txt from verified facts",
+      "description": "Generate Markdown using supplied facts only. Omits missing links and checks HTTPS, document structure and a 1200 estimated token budget.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "storeName",
+          "type": "string",
+          "required": true,
+          "description": "Verified merchant display name.",
+          "example": "Carry"
+        },
+        {
+          "name": "canonicalDomain",
+          "type": "string",
+          "required": true,
+          "description": "HTTPS storefront origin without path or query.",
+          "example": "https://shop.example"
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": true,
+          "description": "One factual merchant-supplied summary line.",
+          "example": "Canvas bags."
+        },
+        {
+          "name": "verifiedEndpoint",
+          "type": "string",
+          "required": false,
+          "description": "Only supply an independently verified same-origin /api/ucp/mcp URL.",
+          "example": "https://shop.example/api/ucp/mcp"
+        },
+        {
+          "name": "collections",
+          "type": "object[]",
+          "required": false,
+          "description": "Up to 20 verified {name,url} collection links."
+        },
+        {
+          "name": "products",
+          "type": "object[]",
+          "required": false,
+          "description": "Up to 20 verified {name,url} hero product links."
+        },
+        {
+          "name": "shippingUrl",
+          "type": "string",
+          "required": false,
+          "description": "Public shipping policy."
+        },
+        {
+          "name": "returnsUrl",
+          "type": "string",
+          "required": false,
+          "description": "Public return policy.",
+          "example": "https://shop.example/policies/returns"
+        },
+        {
+          "name": "faqUrl",
+          "type": "string",
+          "required": false,
+          "description": "Public FAQ."
+        },
+        {
+          "name": "supportEmail",
+          "type": "string",
+          "required": false,
+          "description": "Public merchant support email."
+        }
+      ],
+      "sampleInput": {
+        "storeName": "Carry",
+        "canonicalDomain": "https://shop.example",
+        "summary": "Canvas bags.",
+        "verifiedEndpoint": "https://shop.example/api/ucp/mcp",
+        "products": [
+          {
+            "name": "Carryall",
+            "url": "https://shop.example/products/carryall"
+          }
+        ],
+        "returnsUrl": "https://shop.example/policies/returns"
+      },
+      "sampleOutput": {
+        "llmsTxt": "# Carry\n\n> Canvas bags.\n\n## Storefront\n- [Carry](<https://shop.example>)\n- [UCP MCP](<https://shop.example/api/ucp/mcp>)\n\n## Products\n- [Carryall](<https://shop.example/products/carryall>)\n\n## Policies and support\n- [Returns](<https://shop.example/policies/returns>)\n",
+        "metadata": {
+          "linkCount": 4,
+          "estimatedTokens": 67,
+          "tokenBudget": 1200,
+          "checks": {
+            "singleHeading": true,
+            "summaryBlock": true,
+            "withinBudget": true,
+            "endpointIncluded": true
+          }
+        }
+      },
+      "sampleTextPreview": "{\"llmsTxt\":\"# Carry\\n\\n> Canvas bags.\\n\\n## Storefront\\n- [Carry](<https://shop.example>)\\n- [UCP MCP](<https://shop.example/api/ucp/mcp>)\\n\\n## Products\\n- [Carryall](<https://shop.example/products/carryall>)\\n\\n## Policies and support\\n- [Returns](<https://shop.example/policies/returns>)\\n\",\"metadata\":{\"linkCount\":4,\"estimatedTokens\":67,\"tokenBudget\":1200,\"checks\":{\"singleHeading\":true,\"summaryBlock\":true,\"withinBudget\":true,\"endpointIncluded\":true}}}",
+      "durationMs": 0.62,
+      "assertionsPassed": 7,
+      "assertionsTotal": 7
+    },
+    {
+      "name": "lint_agentic_checkout_friction",
+      "title": "Rank agentic checkout blockers",
+      "description": "Audit observed product, cart and checkout facts for one market. Friction ranges from 0 (clear) to 100 (all checks fail).",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "guestCheckout",
+          "type": "boolean",
+          "required": true,
+          "description": "Can a shopper pay without creating an account?",
+          "example": true
+        },
+        {
+          "name": "shopPay",
+          "type": "boolean",
+          "required": true,
+          "description": "Shop Pay available in this market.",
+          "example": true
+        },
+        {
+          "name": "applePay",
+          "type": "boolean",
+          "required": true,
+          "description": "Apple Pay available in this market.",
+          "example": false
+        },
+        {
+          "name": "otherExpressWallet",
+          "type": "boolean",
+          "required": false,
+          "description": "Another working express wallet."
+        },
+        {
+          "name": "shippingBeforeLogin",
+          "type": "boolean",
+          "required": true,
+          "description": "Shipping estimate available before login.",
+          "example": false
+        },
+        {
+          "name": "taxBeforeLogin",
+          "type": "boolean",
+          "required": true,
+          "description": "Tax estimate or inclusive tax shown before login.",
+          "example": true
+        },
+        {
+          "name": "returnWindowDays",
+          "type": "integer | null",
+          "required": true,
+          "description": "Visible return window in days, 0 for explicit final sale, null if unclear.",
+          "example": 30
+        },
+        {
+          "name": "stockVisible",
+          "type": "boolean",
+          "required": true,
+          "description": "Stock status shown for the selected variant.",
+          "example": true
+        },
+        {
+          "name": "productCurrency",
+          "type": "string",
+          "required": true,
+          "description": "Product ISO 4217 currency.",
+          "example": "USD"
+        },
+        {
+          "name": "cartCurrency",
+          "type": "string",
+          "required": true,
+          "description": "Cart ISO 4217 currency.",
+          "example": "USD"
+        },
+        {
+          "name": "checkoutCurrency",
+          "type": "string",
+          "required": true,
+          "description": "Checkout ISO 4217 currency.",
+          "example": "USD"
+        },
+        {
+          "name": "marketConsistent",
+          "type": "boolean",
+          "required": true,
+          "description": "Market persists from product through payment.",
+          "example": true
+        },
+        {
+          "name": "variantUrl",
+          "type": "string | null",
+          "required": true,
+          "description": "Observed Shopify product deep link or null.",
+          "example": "https://shop.example/products/carryall?variant=12"
+        },
+        {
+          "name": "discountCodeVisible",
+          "type": "boolean",
+          "required": true,
+          "description": "Discount entry or auto-applied discount shown.",
+          "example": false
+        }
+      ],
+      "sampleInput": {
+        "guestCheckout": true,
+        "shopPay": true,
+        "applePay": false,
+        "shippingBeforeLogin": false,
+        "taxBeforeLogin": true,
+        "returnWindowDays": 30,
+        "stockVisible": true,
+        "productCurrency": "USD",
+        "cartCurrency": "USD",
+        "checkoutCurrency": "USD",
+        "marketConsistent": true,
+        "variantUrl": "https://shop.example/products/carryall?variant=12",
+        "discountCodeVisible": false
+      },
+      "sampleOutput": {
+        "frictionScore": 18,
+        "blockers": [
+          {
+            "code": "SHIPPING_HIDDEN",
+            "points": 15,
+            "fix": "Show a postcode-based shipping estimate in the cart before sign-in.",
+            "priority": "P0"
+          },
+          {
+            "code": "DISCOUNT_HIDDEN",
+            "points": 3,
+            "fix": "Expose code entry and applied discounts before payment.",
+            "priority": "P2"
+          }
+        ]
+      },
+      "sampleTextPreview": "{\"frictionScore\":18,\"blockers\":[{\"code\":\"SHIPPING_HIDDEN\",\"points\":15,\"fix\":\"Show a postcode-based shipping estimate in the cart before sign-in.\",\"priority\":\"P0\"},{\"code\":\"DISCOUNT_HIDDEN\",\"points\":3,\"fix\":\"Expose code entry and applied discounts before payment.\",\"priority\":\"P2\"}]}",
+      "durationMs": 0.42,
+      "assertionsPassed": 6,
+      "assertionsTotal": 6
+    },
+    {
+      "name": "score_agentic_commerce_readiness",
+      "title": "Score agentic commerce readiness",
+      "description": "Combine four offline metrics and confirmed llms.txt presence into a weighted score, grade, five pillars and prioritized point gains.",
+      "readOnly": true,
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputParams": [
+        {
+          "name": "ucpScore",
+          "type": "number",
+          "required": true,
+          "description": "Manifest readinessScore, 0–100.",
+          "example": 60
+        },
+        {
+          "name": "schemaCoverage",
+          "type": "number",
+          "required": true,
+          "description": "JSON-LD coverage percentage, 0–100.",
+          "example": 100
+        },
+        {
+          "name": "crawlerAccess",
+          "type": "number",
+          "required": true,
+          "description": "Allowed bot/path pairs as a percentage, 0–100.",
+          "example": 75
+        },
+        {
+          "name": "llmsTxtPresent",
+          "type": "boolean",
+          "required": true,
+          "description": "Merchant confirms llms.txt is hosted.",
+          "example": false
+        },
+        {
+          "name": "frictionScore",
+          "type": "number",
+          "required": true,
+          "description": "Checkout frictionScore, 0–100. Higher is worse.",
+          "example": 18
+        }
+      ],
+      "sampleInput": {
+        "ucpScore": 60,
+        "schemaCoverage": 100,
+        "crawlerAccess": 75,
+        "llmsTxtPresent": false,
+        "frictionScore": 18
+      },
+      "sampleOutput": {
+        "score": 72,
+        "grade": "C",
+        "pillars": [
+          {
+            "name": "ucp",
+            "score": 60,
+            "weight": 25,
+            "points": 15
+          },
+          {
+            "name": "schema",
+            "score": 100,
+            "weight": 25,
+            "points": 25
+          },
+          {
+            "name": "crawlers",
+            "score": 75,
+            "weight": 15,
+            "points": 11
+          },
+          {
+            "name": "llmsTxt",
+            "score": 0,
+            "weight": 10,
+            "points": 0
+          },
+          {
+            "name": "checkout",
+            "score": 82,
+            "weight": 25,
+            "points": 21
+          }
+        ],
+        "roadmap": [
+          {
+            "name": "ucp",
+            "priority": "P0",
+            "estimatedGain": 10,
+            "action": "Resolve discovery, endpoint, tool and policy issues from the manifest linter."
+          },
+          {
+            "name": "llmsTxt",
+            "priority": "P0",
+            "estimatedGain": 10,
+            "action": "Generate, review and host the supplied merchant facts at /llms.txt."
+          },
+          {
+            "name": "crawlers",
+            "priority": "P2",
+            "estimatedGain": 4,
+            "action": "Review blocked shopping paths against merchant policy before narrowing rules."
+          },
+          {
+            "name": "checkout",
+            "priority": "P2",
+            "estimatedGain": 4,
+            "action": "Apply checkout blocker fixes in descending point order and retest."
+          }
+        ]
+      },
+      "sampleTextPreview": "{\"score\":72,\"grade\":\"C\",\"pillars\":[{\"name\":\"ucp\",\"score\":60,\"weight\":25,\"points\":15},{\"name\":\"schema\",\"score\":100,\"weight\":25,\"points\":25},{\"name\":\"crawlers\",\"score\":75,\"weight\":15,\"points\":11},{\"name\":\"llmsTxt\",\"score\":0,\"weight\":10,\"points\":0},{\"name\":\"checkout\",\"score\":82,\"weight\":25,\"points\":21}],\"roadmap\":[{\"name\":\"ucp\",\"priority\":\"P0\",\"estimatedGain\":10,\"action\":\"Resolve discovery, endpoint, tool and policy issues from the manifest linter.\"},{\"name\":\"llmsTxt\",\"priority\":\"P0\",\"estimatedG...",
+      "durationMs": 0.27,
+      "assertionsPassed": 12,
+      "assertionsTotal": 12
+    }
+  ],
+  "assertionsPassed": 65,
+  "assertionsTotal": 65,
+  "summaryMetrics": [
+    {
+      "label": "Verified tools",
+      "value": 6,
+      "tone": "positive"
+    },
+    {
+      "label": "Real stdio calls",
+      "value": "12/12 passed",
+      "tone": "positive"
+    },
+    {
+      "label": "Assertions",
+      "value": "65/65 passed",
+      "tone": "positive"
+    },
+    {
+      "label": "Mode",
+      "value": "Offline stdio · Read-only",
+      "tone": "neutral"
+    }
+  ]
+}

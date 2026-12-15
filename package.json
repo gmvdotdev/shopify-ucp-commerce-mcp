@@ -1,0 +1,54 @@
+{
+  "name": "@gmvdotdev/shopify-ucp-commerce-mcp",
+  "version": "1.0.0",
+  "description": "Offline Shopify UCP, agentic checkout, commerce JSON-LD, AI crawler and llms.txt audits.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "gmv-shopify-ucp-commerce-mcp": "./bin/shopify-ucp-commerce-mcp.mjs"
+  },
+  "main": "./src/server.mjs",
+  "files": [
+    "bin/",
+    "src/",
+    "glama.json",
+    "server.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/shopify-ucp-commerce-mcp.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "for file in bin/*.mjs src/*.mjs src/lib/*.mjs src/tools/*.mjs; do node --check $file || exit 1; done"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gmvdotdev/shopify-ucp-commerce-mcp.git"
+  },
+  "homepage": "https://gmv.dev/tools/gmv-shopify-ucp-commerce-mcp",
+  "bugs": {
+    "url": "https://github.com/gmvdotdev/shopify-ucp-commerce-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "shopify",
+    "ucp",
+    "agentic-commerce",
+    "schema-org",
+    "robots-txt",
+    "llms-txt",
+    "offline"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0"
+  },
+  "mcpName": "dev.gmv/shopify-ucp-commerce-mcp",
+  "publishConfig": {
+    "access": "public"
+  }
+}
