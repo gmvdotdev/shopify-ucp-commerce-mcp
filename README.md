@@ -1,5 +1,7 @@
 # GMV Shopify UCP & Agentic Commerce MCP
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-gmvdotdev-shopify-ucp-commerce-mcp-71d03407/badge.svg)](https://www.tensorblock.co/mcp/servers/github-gmvdotdev-shopify-ucp-commerce-mcp-71d03407)
+
 Six deterministic, read-only MCP tools for Shopify storefront teams. $0, MIT, Node.js 20+, stdio. Supply exported facts, markup and text. The server runs in memory without credentials, network requests, telemetry, browser access or store mutations.
 
 [GMV tool page](https://gmv.dev/tools/gmv-shopify-ucp-commerce-mcp) · [Shopify storefront audit](https://gmv.dev/tools/shopify-mcp-storefront-audit) · [Repository](https://github.com/gmvdotdev/shopify-ucp-commerce-mcp)
